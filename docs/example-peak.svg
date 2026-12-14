@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" role="img" aria-label="Vehicle counts per 15 minutes">
+<rect width="960" height="370" fill="white"/>
+<text x="72" y="31" font-size="20" font-family="sans-serif">Vehicles per 15 minutes (observed counts)</text>
+<path d="M72 304.0 H922" stroke="#cbd5e1"/>
+<text x="63" y="308.0" text-anchor="end" font-size="11">0</text>
+<path d="M72 185.6 H922" stroke="#cbd5e1"/>
+<text x="63" y="189.6" text-anchor="end" font-size="11">37</text>
+<path d="M72 64.0 H922" stroke="#cbd5e1"/>
+<text x="63" y="68.0" text-anchor="end" font-size="11">75</text>
+<rect x="72.00" y="163.20" width="136.00" height="140.80" fill="#38a1bc"><title>2026-01-01 07:00:00: 44</title></rect>
+<rect x="242.00" y="64.00" width="136.00" height="240.00" fill="#075985"><title>2026-01-01 07:15:00: 75</title></rect>
+<rect x="412.00" y="64" width="170.00" height="240" fill="#e2e8f0"><title>2026-01-01 07:30:00: no observations</title></rect>
+<rect x="582.00" y="147.20" width="136.00" height="156.80" fill="#38a1bc"><title>2026-01-01 07:45:00: 49</title></rect>
+<rect x="752.00" y="302.00" width="136.00" height="2.00" fill="#38a1bc"><title>2026-01-01 08:00:00: 0</title></rect>
+<text x="72" y="324" text-anchor="start" font-size="12">2026-01-01 07:00</text>
+<text x="922" y="324" text-anchor="end" font-size="12">2026-01-01 08:00</text>
+<text x="72" y="350" font-size="12">Gray = no observations. For long inputs, the chart shows up to 96 bins around the peak.</text></svg>
