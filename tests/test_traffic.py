@@ -34,6 +34,22 @@ class TrafficTests(unittest.TestCase):
         self.assertEqual([r[1] for r in rows], [3, 0])
         self.assertEqual([i[1] for i in issues], ["invalid_timestamp", "invalid_count"])
 
+    def test_cli_rejects_duplicate_required_columns(self):
+        examples = (
+            ("timestamp,count,count", "2026-01-01 07:00,2,99", "count"),
+            ("timestamp,count,timestamp", "2026-01-01 07:00,2,2026-01-01 08:00", "timestamp"),
+        )
+        for header, row, repeated in examples:
+            with self.subTest(repeated=repeated), tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / "duplicated.csv"
+                source.write_text(f"{header}\n{row}\n", encoding="utf-8-sig")
+                out = Path(tmp) / "out"
+                result = subprocess.run([sys.executable, str(ROOT / "traffic_flow.py"), str(source),
+                                         "--out", str(out)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(f"Duplicate required CSV columns: {repeated}", result.stderr)
+                self.assertFalse(out.exists())
+
     def test_invalid_headers(self):
         with self.assertRaisesRegex(ValueError, "timestamp and count"):
             collect(io.StringIO("clock,number\n"))

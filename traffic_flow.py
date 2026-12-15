@@ -11,8 +11,13 @@ STEP = timedelta(minutes=15)
 
 def collect(file):
     reader = csv.DictReader(file)
-    if not {"timestamp", "count"} <= set(reader.fieldnames or []):
+    headers = reader.fieldnames or []
+    required = ("timestamp", "count")
+    if not set(required) <= set(headers):
         raise ValueError("CSV must contain timestamp and count columns.")
+    repeated = [name for name in required if headers.count(name) > 1]
+    if repeated:
+        raise ValueError(f"Duplicate required CSV columns: {', '.join(repeated)}. Keep only one of each.")
     seen, totals, problems = {}, {}, []
     for row in reader:
         line = reader.line_num
