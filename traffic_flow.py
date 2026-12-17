@@ -105,11 +105,15 @@ def main():
             rows, problems = collect(source)
         if not rows:
             raise ValueError("No valid observations; verify the file and column formats.")
-        args.out.mkdir(parents=True, exist_ok=True)
         # Keep the source intact even if its filename matches an output name.
         for name in ("summary.csv", "quality.csv", "peak.svg"):
             if (args.out / name).resolve() == args.csv.resolve():
                 raise ValueError("Input and output paths overlap; choose another output folder.")
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.exit(2, f"Error: {exc}\nNo new reports were written. Existing files in the output folder are unchanged.\n")
+
+    try:
+        args.out.mkdir(parents=True, exist_ok=True)
         write_csv(args.out / "summary.csv", ["bin_start", "bin_end_exclusive", "observed_count", "observations", "status"],
                   ((s.isoformat(sep=" "), (s + STEP).isoformat(sep=" "), c, n,
                     "unobserved" if c is None else "observed") for s, c, n in rows))
@@ -119,7 +123,7 @@ def main():
         peak, count, _ = max((r for r in rows if r[1] is not None), key=lambda r: r[1])
         print(f"Peak: {peak:%Y-%m-%d %H:%M} ({count} observed vehicles). Quality issues: {len(problems)}.")
     except (OSError, ValueError, csv.Error) as exc:
-        parser.exit(2, f"Error: {exc}\n")
+        parser.exit(2, f"Error: {exc}\nReport writing did not complete. Do not use these outputs as a complete set.\n")
 
 
 if __name__ == "__main__":

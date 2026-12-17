@@ -50,6 +50,37 @@ class TrafficTests(unittest.TestCase):
                 self.assertIn(f"Duplicate required CSV columns: {repeated}", result.stderr)
                 self.assertFalse(out.exists())
 
+    def test_cli_conflict_preserves_existing_reports_and_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            source = root / "counts.csv"
+            command = [sys.executable, str(ROOT / "traffic_flow.py"), str(source), "--out", str(out)]
+            source.write_text("timestamp,count\n2026-01-01 07:00,3\n", encoding="utf-8")
+            subprocess.run(command, capture_output=True, text=True, check=True)
+            paths = [out / name for name in ("summary.csv", "quality.csv", "peak.svg")]
+            before = [path.read_bytes() for path in paths]
+            source.write_text("timestamp,count\n2026-01-01 07:00,3\n2026-01-01T07:00:00,9\n",
+                              encoding="utf-8")
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Conflicting counts", result.stderr)
+            self.assertIn("No new reports were written", result.stderr)
+            self.assertIn("Existing files in the output folder are unchanged", result.stderr)
+            self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def test_cli_write_failure_warns_of_incomplete_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "quality.csv").mkdir()
+            result = subprocess.run([sys.executable, str(ROOT / "traffic_flow.py"),
+                                     str(ROOT / "examples/synthetic.csv"), "--out", tmp],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertTrue((out / "summary.csv").is_file())
+            self.assertIn("Report writing did not complete", result.stderr)
+            self.assertNotIn("Existing files in the output folder are unchanged", result.stderr)
+
     def test_invalid_headers(self):
         with self.assertRaisesRegex(ValueError, "timestamp and count"):
             collect(io.StringIO("clock,number\n"))

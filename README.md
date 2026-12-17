@@ -12,6 +12,8 @@ python3 traffic_flow.py examples/synthetic.csv --out output
 
 On Windows, use `py` or `python` in place of `python3`. The synthetic example peaks at **75 vehicles from 07:15 to 07:30**. A gray bin has no valid observations; a recorded zero is represented separately. Open the [input template](examples/input-template.csv) for the `timestamp,count` layout; use local timestamps and incremental, not cumulative, counts. See [trial feedback](docs/TRY-IT.md) for sharing a reproducible issue without disclosing private data.
 
+If input validation fails (for example, conflicting counts), no reports are written and files already in the output folder are unchanged. A write failure can leave an incomplete set. In either case, fix the error and rerun successfully before using the reports.
+
 ![Synthetic peak chart: 75 vehicles in the busiest 15-minute interval](docs/example-peak.svg)
 
 ## Windows 快速开始
@@ -29,6 +31,8 @@ py traffic_flow.py examples/synthetic.csv --out output
 - `output/peak.svg`：每个区间的实测计数，灰色表示无观测；长表只显示高峰附近最多 96 个区间。
 
 示例最高的区间为 07:15–07:30，共 75 辆；07:30–07:45 无有效观测，08:00 的 0 是明确记录的观测值。没有把缺测当成 0。
+
+输入校验失败（例如同一时刻计数冲突）时，不会生成新报表，输出目录里的旧文件保持不变。写入失败则可能只更新了部分文件。两种情况都应先修正错误，重新运行成功后再使用报表。
 
 第一次用自己的表时，可复制 [CSV 输入模板](examples/input-template.csv) 替换示例行；如遇问题，可按[试用反馈清单](docs/TRY-IT.md)记录。
 
