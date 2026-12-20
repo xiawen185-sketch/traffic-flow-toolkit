@@ -81,6 +81,32 @@ class TrafficTests(unittest.TestCase):
             self.assertIn("Report writing did not complete", result.stderr)
             self.assertNotIn("Existing files in the output folder are unchanged", result.stderr)
 
+    def test_cli_rejects_unclosed_quotes_without_losing_rows_silently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            source = root / "counts.csv"
+            command = [sys.executable, str(ROOT / "traffic_flow.py"), str(source), "--out", str(out)]
+            source.write_text(
+                'timestamp,count,note\n2026-01-01 07:00,4,"valid\nmultiline"\n'
+                '2026-01-01 07:15,100,valid\n',
+                encoding="utf-8",
+            )
+            valid = subprocess.run(command, capture_output=True, text=True, check=True)
+            self.assertIn("100 observed vehicles", valid.stdout)
+            paths = [out / name for name in ("summary.csv", "quality.csv", "peak.svg")]
+            before = [path.read_bytes() for path in paths]
+
+            source.write_text(
+                'timestamp,count,note\n2026-01-01 07:00,4,"unfinished\n2026-01-01 07:15,100,valid\n',
+                encoding="utf-8",
+            )
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Invalid CSV format", result.stderr)
+            self.assertIn("No new reports were written", result.stderr)
+            self.assertEqual([path.read_bytes() for path in paths], before)
+
     def test_invalid_headers(self):
         with self.assertRaisesRegex(ValueError, "timestamp and count"):
             collect(io.StringIO("clock,number\n"))

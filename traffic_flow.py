@@ -10,7 +10,7 @@ STEP = timedelta(minutes=15)
 
 
 def collect(file):
-    reader = csv.DictReader(file)
+    reader = csv.DictReader(file, strict=True)
     headers = reader.fieldnames or []
     required = ("timestamp", "count")
     if not set(required) <= set(headers):
@@ -110,7 +110,8 @@ def main():
             if (args.out / name).resolve() == args.csv.resolve():
                 raise ValueError("Input and output paths overlap; choose another output folder.")
     except (OSError, ValueError, csv.Error) as exc:
-        parser.exit(2, f"Error: {exc}\nNo new reports were written. Existing files in the output folder are unchanged.\n")
+        detail = f"Invalid CSV format: {exc}" if isinstance(exc, csv.Error) else str(exc)
+        parser.exit(2, f"Error: {detail}\nNo new reports were written. Existing files in the output folder are unchanged.\n")
 
     try:
         args.out.mkdir(parents=True, exist_ok=True)
