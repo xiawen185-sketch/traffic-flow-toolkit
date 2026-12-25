@@ -21,6 +21,8 @@ def collect(file):
     seen, totals, problems = {}, {}, []
     for row in reader:
         line = reader.line_num
+        if None in row:
+            raise ValueError(f"CSV record ending at line {line} has more fields than its header; check for stray delimiters.")
         source = (row.get("timestamp") or "").strip()
         value = (row.get("count") or "").strip()
         try:
